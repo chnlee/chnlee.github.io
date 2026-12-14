@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chan Lee</title>
+    <meta
+      name="description"
+      content="Chan Lee — M.S./Ph.D. student at CoreLab, Yonsei University, working on LLM-driven compiler optimization and processing-in-memory."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4f9e'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='700' fill='white' text-anchor='middle'%3ECL%3C/text%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #ffffff;
+        --wash: #f3f5f9;
+        --ink: #262d38;
+        --ink-strong: #10161f;
+        --ink-soft: #677184;
+        --rule: #e2e6ee;
+        --blue: #1d4f9e;
+        --blue-tint: color-mix(in srgb, var(--blue) 10%, transparent);
+        --prize: #a2570a;
+        --page-w: 912px;
+        --bar-h: 58px;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --paper: #14171c;
+        --wash: #1d2127;
+        --ink: #d3d9e2;
+        --ink-strong: #f2f4f7;
+        --ink-soft: #98a2b1;
+        --rule: #2d323a;
+        --blue: #8eb0ef;
+        --prize: #efb15c;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar-h) + 16px); }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 16px/1.62 Inter, Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: var(--blue); text-decoration: none; }
+      a:hover { text-decoration: underline; text-underline-offset: 3px; }
+      strong { color: var(--ink-strong); font-weight: 650; }
+      :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+      .wrap { max-width: var(--page-w); margin-inline: auto; padding-inline: 16px; }
+
+      /* top bar */
+      .topbar {
+        position: sticky; top: 0; z-index: 20;
+        background: color-mix(in srgb, var(--paper) 88%, transparent);
+        border-bottom: 1px solid var(--rule);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+      }
+      .bar { height: var(--bar-h); display: flex; align-items: center; gap: 20px; }
+      .site-name { margin-right: auto; color: var(--ink-strong); font-size: 1.05rem; font-weight: 650; white-space: nowrap; }
+      .site-name:hover, .menu a:hover, .icon-btn:hover { text-decoration: none; }
+      .menu { display: flex; align-items: center; gap: 20px; }
+      .menu a { color: var(--ink); font-size: 0.92rem; white-space: nowrap; }
+      .menu a:hover { color: var(--blue); }
+      .tools { display: flex; align-items: center; gap: 4px; }
+      .icon-btn {
+        display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0;
+        border: 0; border-radius: 7px; background: none; color: var(--ink-soft); cursor: pointer;
+      }
+      .icon-btn svg { width: 18px; height: 18px; fill: currentColor; }
+      .icon-btn:hover { color: var(--blue); background: var(--blue-tint); }
+      .menu-btn { display: none; }
+      .mode-switch { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--rule); border-radius: 9px; }
+      .mode-switch .icon-btn { width: 30px; height: 28px; }
+      .mode-switch svg { width: 16px; height: 16px; }
+      .mode-switch [aria-pressed="true"] { color: var(--blue); background: var(--blue-tint); }
+
+      main { padding-top: 34px; padding-bottom: 18px; }
+      section { margin-bottom: 36px; }
+
+      /* intro */
+      .intro { display: flow-root; margin-bottom: 40px; }
+      .portrait { float: right; width: 172px; margin: 4px 0 14px 30px; }
+      .portrait img {
+        display: block; width: 132px; margin: 0 auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%;
+        border: 1px solid var(--rule); border-radius: 10px;
+      }
+      .portrait figcaption { margin-top: 8px; color: var(--ink-soft); font-size: 0.78rem; line-height: 1.45; text-align: center; }
+      h1 {
+        margin: 0; color: var(--ink-strong); font-size: clamp(2rem, 5vw, 2.5rem);
+        font-weight: 750; letter-spacing: -0.03em; line-height: 1.15;
+      }
+      .role { margin: 6px 0 21px; color: var(--ink-soft); font-size: 0.94rem; }
+      .bio { display: flow-root; }
+      .bio p { margin: 0 0 12px; text-wrap: pretty; }
+      .contact { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 17px; font-size: 0.9rem; }
+      .contact a { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); }
+      .contact a:hover { color: var(--blue); }
+      .contact svg { width: 16px; height: 16px; fill: currentColor; }
+
+      /* section headings */
+      .sec-head {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+        margin: 0 0 12px; padding-bottom: 5px; border-bottom: 1px solid var(--rule);
+      }
+      .sec-head h2 { margin: 0; color: var(--ink-strong); font-size: 1.38rem; font-weight: 650; letter-spacing: -0.02em; }
+      .sec-head a { flex: none; font-size: 0.84rem; }
+      .sub-head {
+        margin: 22px 0 8px; color: var(--ink-soft); font-size: 0.78rem; font-weight: 650;
+        letter-spacing: 0.045em; text-transform: uppercase;
+      }
+
+      /* entries (awards get a logo column) */
+      .entries { margin: 0; padding: 0; list-style: none; }
+      .entry {
+        display: grid; grid-template-columns: minmax(0, 1fr); gap: 17px;
+        padding: 11px 0; border-bottom: 1px solid var(--rule);
+      }
+      .entry:last-child { border-bottom: 0; }
+      .entry > div { min-width: 0; }
+      #honors .entry { grid-template-columns: 92px minmax(0, 1fr); }
+      .org-logo {
+        display: block; width: 92px; height: 92px; padding: 9px; object-fit: contain;
+        border: 1px solid var(--rule); border-radius: 7px; background: #fff;
+      }
+      .label {
+        display: block; margin-bottom: 2px; color: var(--ink-soft); font-size: 0.78rem;
+        font-weight: 650; letter-spacing: 0.045em; text-transform: uppercase;
+      }
+      .entry-title { color: var(--ink-strong); font-weight: 650; }
+      a.entry-title {
+        background: linear-gradient(var(--blue), var(--blue)) 0 100% / 0 2px no-repeat;
+        transition: background-size 0.3s ease, color 0.2s ease;
+      }
+      a.entry-title:hover, a.entry-title:focus-visible { color: var(--blue); background-size: 100% 2px; text-decoration: none; }
+      .when { color: var(--ink-soft); font-size: 0.84rem; font-weight: 650; white-space: nowrap; }
+      .note { margin: 2px 0 0; color: var(--ink-soft); font-size: 0.91rem; line-height: 1.5; }
+      .prize { color: var(--prize); font-weight: 650; }
+      .venue { color: var(--blue); }
+
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+      .chip {
+        padding: 2px 9px; border: 1px solid var(--rule); border-radius: 4px; background: none;
+        color: var(--ink); font: inherit; font-size: 0.72rem; font-weight: 650; letter-spacing: 0.035em;
+        line-height: 1.6; text-transform: uppercase; cursor: pointer;
+      }
+      .chip:hover, .chip[aria-expanded="true"] { color: var(--blue); border-color: var(--blue); text-decoration: none; }
+      .abstract {
+        margin-top: 10px; padding: 12px 14px; border-radius: 7px; background: var(--wash);
+        color: var(--ink-soft); font-size: 0.88rem; line-height: 1.6;
+      }
+
+      footer {
+        padding-top: 18px; padding-bottom: 28px; border-top: 1px solid var(--rule);
+        color: var(--ink-soft); font-size: 0.79rem; text-align: center;
+      }
+
+      @media (max-width: 760px) {
+        .menu-btn { display: inline-grid; }
+        .menu {
+          position: absolute; top: var(--bar-h); left: 0; right: 0; display: none;
+          flex-direction: column; align-items: stretch; gap: 0; padding: 6px 16px;
+          background: var(--paper); border-bottom: 1px solid var(--rule);
+        }
+        .topbar.menu-open .menu { display: flex; }
+        .menu a { padding: 9px 0; }
+        main { padding-top: 25px; }
+        .portrait { float: none; width: min(185px, 58vw); margin: 0 auto 20px; }
+        .portrait img { width: 112px; }
+        .intro header { text-align: center; }
+        .contact { justify-content: center; }
+        #honors .entry { grid-template-columns: 88px minmax(0, 1fr); gap: 13px; }
+        .org-logo { width: 88px; height: 88px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        a.entry-title { transition: none; }
+      }
+    </style>
+    <script>
+      try {
+        const m = localStorage.getItem("theme");
+        if (m === "dark" || m === "light") document.documentElement.dataset.theme = m;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <header class="topbar" id="topbar">
+      <div class="bar wrap">
+        <a class="site-name" href="#about">Chan Lee</a>
+
+        <nav class="menu" id="site-menu" aria-label="Sections">
+          <a href="#publications">Publications</a>
+          <a href="#honors">Honors</a>
+          <a href="#education">Education</a>
+          <a href="assets/Chan_Lee_CV.pdf" target="_blank" rel="noopener">CV</a>
+        </nav>
+
+        <div class="tools">
+          <div class="mode-switch" role="group" aria-label="Color theme">
+            <button class="icon-btn" type="button" data-mode="light" aria-pressed="true" aria-label="Light mode" title="Light mode">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5a1 1 0 0 1 1 1v1.5a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1Zm0 17.5a1 1 0 0 1 1 1V22a1 1 0 1 1-2 0v-1.5a1 1 0 0 1 1-1ZM2 12a1 1 0 0 1 1-1h1.5a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1Zm17.5 0a1 1 0 0 1 1-1H22a1 1 0 1 1 0 2h-1.5a1 1 0 0 1-1-1ZM4.93 4.93a1 1 0 0 1 1.41 0l1.06 1.06a1 1 0 1 1-1.41 1.41L4.93 6.34a1 1 0 0 1 0-1.41Zm11.67 11.67a1 1 0 0 1 1.41 0l1.06 1.06a1 1 0 0 1-1.41 1.41l-1.06-1.06a1 1 0 0 1 0-1.41Zm2.47-11.67a1 1 0 0 1 0 1.41l-1.06 1.06a1 1 0 1 1-1.41-1.41l1.06-1.06a1 1 0 0 1 1.41 0ZM7.4 16.6a1 1 0 0 1 0 1.41l-1.06 1.06a1 1 0 0 1-1.41-1.41l1.06-1.06a1 1 0 0 1 1.41 0Z"/></svg>
+            </button>
+            <button class="icon-btn" type="button" data-mode="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+            </button>
+          </div>
+          <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a1 1 0 1 1 0 2H4a1 1 0 0 1 0-2Zm0 5h16a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2Zm0 5h16a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- about -->
+      <section class="intro" id="about">
+        <figure class="portrait">
+          <img src="assets/chan.jpg" alt="Portrait of Chan Lee" />
+          <figcaption>CoreLab, Yonsei University<br />Seoul, Republic of Korea</figcaption>
+        </figure>
+
+        <header>
+          <h1>Chan Lee</h1>
+          <p class="role">M.S./Ph.D. Student · Compiler Research Laboratory (CoreLab), Yonsei University</p>
+        </header>
+
+        <div class="bio">
+          <p>
+            I am an M.S./Ph.D. student at
+            <a href="https://www.yonsei.ac.kr/en_sc/" rel="noopener">Yonsei University</a>, advised by Prof.
+            <a href="https://corelab.or.kr/~hanjun/" rel="noopener">Hanjun Kim</a> at the
+            <a href="http://corelab.yonsei.ac.kr/" rel="noopener">Compiler Research Laboratory (CoreLab)</a>.
+          </p>
+          <p>
+            I work on <strong>LLM-driven compiler optimization</strong>—using large language models and LLM agents as a
+            high-level reasoning component inside the compiler to propose program transformations that
+            conservative static analyses miss, while keeping the resulting optimizations safe and verifiable.
+            I have also worked on optimizing software for <strong>processing-in-memory (PIM)</strong> systems.
+          </p>
+        </div>
+
+        <div class="contact" aria-label="Contact">
+          <a href="mailto:chan.lee@yonsei.ac.kr">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm9 7.25L20.15 7H3.85L12 12.25ZM3 17h18V8.85l-8.46 5.45a1 1 0 0 1-1.08 0L3 8.85V17Z"/></svg>
+            Email
+          </a>
+          <a href="https://github.com/chnlee" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7A11.5 11.5 0 0 0 8.36 23.1c.58.1.79-.25.79-.56v-2.23c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.38.97.1-.75.41-1.27.74-1.56-2.57-.29-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.27c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+            GitHub
+          </a>
+          <a href="assets/Chan_Lee_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+        </div>
+      </section>
+
+      <!-- publications -->
+      <section id="publications">
+        <div class="sec-head">
+          <h2>Publications</h2>
+          <a href="https://corelab.or.kr/Pubs/index.php?setselect=chan" rel="noopener">Full list</a>
+        </div>
+        <ol class="entries">
+          <li class="entry">
+            <div>
+              <span class="label">CGO 2026</span>
+              <a class="entry-title" href="https://ieeexplore.ieee.org/document/11395206" rel="noopener">Selene: Cross-Level Barrier-Free Pipelining for Irregular Nested Loops in High-Level Synthesis</a>
+              <p class="note">Sungwoo Yun, Seonyoung Cheon, Dongkwan Kim, Heelim Choi, Kunmo Jeong, <strong>Chan Lee</strong>, Yongwoo Lee, Hanjun Kim</p>
+              <p class="note"><em>International Symposium on Code Generation and Optimization (CGO)</em>, 2026 · Acceptance rate 35% (45/128)</p>
+              <div class="chips">
+                <a class="chip" href="https://corelab.or.kr/Pubs/cgo26_selene.pdf" rel="noopener">PDF</a>
+                <a class="chip" href="https://ieeexplore.ieee.org/document/11395206" rel="noopener">IEEE Xplore</a>
+                <button class="chip" type="button" aria-expanded="false" aria-controls="abs-selene">Abstract</button>
+              </div>
+              <div class="abstract" id="abs-selene" hidden>The growing demand for domain-specific accelerators in fields such as machine learning, graph analytics, and scientific computing has highlighted the need for productive and efficient hardware design methodologies. High-level synthesis (HLS) offers an attractive solution by generating hardware from high-level code, with loop pipelining as a cornerstone for maximizing throughput in regular computations. However, existing static and dynamic HLS approaches fail to achieve high pipeline utilization for irregular loop nests characterized by data-dependent bounds, unpredictable memory access patterns, and loop-carried dependencies. To address the pipeline underutilization in irregular loop, this work proposes a new barrier-free pipeline architecture with a cross-level scheduling strategy and the corresponding HLS compiler Selene, that automatically synthesizes the proposed architecture. Our approach introduces a fine-grained pipeline controller and an outer-loop iteration interleaving mechanism, enabling concurrent execution of multiple outer-loop iterations and efficient handling of data dependencies. Implemented within a commercial HLS flow, Vitis HLS, Selene delivers significant speedups of 4.74× and 5.46× over both standard static and dynamic HLS tools on a range of irregular workload benchmarks, demonstrating its effectiveness in overcoming challenges to efficient hardware generation for data-dependent applications.</div>
+            </div>
+          </li>
+          <li class="entry">
+            <div>
+              <span class="label">DAC 2025 · Poster</span>
+              <a class="entry-title" href="https://62dac.conference-program.com/presentation/?id=RESEARCH1839&amp;sess=sess261" rel="noopener">Approximation-based Inter-PE Communication-free Image Filtering for Commodity PIM</a>
+              <p class="note"><strong>Chan Lee</strong>, Shinnung Jeong, Heelim Choi, Jaeho Lee, Haeeun Jeong, Hoyun Youm, Ju Min Lee, Hanjun Kim</p>
+              <p class="note"><em>62nd Design Automation Conference (DAC)</em>, Poster, 2025</p>
+              <div class="chips">
+                <a class="chip" href="https://62dac.conference-program.com/presentation/?id=RESEARCH1839&amp;sess=sess261" rel="noopener">Program</a>
+                <button class="chip" type="button" aria-expanded="false" aria-controls="abs-applepim">Abstract</button>
+              </div>
+              <div class="abstract" id="abs-applepim" hidden>With the increasing size of images and the widespread use of image filtering like photo enhancement, noise reduction and edge detection, rapid handling extensive amounts of pixel data becomes required for image processing tasks. However, the limited computing resources and memory bandwidth pose constraints on the rapid image filtering. Processing-in-Memory (PIM) architectures can solve the issue by integrating parallel processing elements (PEs) within memory and minimizing data movement, but existing PIM-based image filtering approaches require data sharing between the PEs causing huge communication overheads due to the lack of direct inter-PE communication support in commodity PIM systems. To address this limitation, we propose a new approximation-based inter-PE communication-free image filtering scheme for commodity PIM systems called ApplePIM. By approximating partitioned image boundaries in the filtering process, ApplePIM efficiently removes inter-PE communication across multiple PEs in a commodity PIM. Furthermore, ApplePIM analyzes error sensitivity of the image filter, and dynamically determines its approximation method depending on the sensitivity. If the image filter is too sensitive on all the approximation methods, ApplePIM conservatively duplicates the boundaries of image partitions, thus avoiding inter-PE communication at a little cost of additional memory usage.</div>
+            </div>
+          </li>
+          <li class="entry">
+            <div>
+              <span class="label">SIGMOD 2025</span>
+              <a class="entry-title" href="https://dl.acm.org/doi/10.1145/3698827" rel="noopener">SPID-Join: A Skew-resistant Processing-in-DIMM Join Algorithm Exploiting the Bank- and Rank-level Parallelisms of DIMMs</a>
+              <p class="note">Suhyun Lee, Chaemin Lim, Jinwoo Choi, Heelim Choi, <strong>Chan Lee</strong>, Yongjun Park, Kwanghyun Park, Hanjun Kim, Youngsok Kim</p>
+              <p class="note"><em>ACM SIGMOD International Conference on Management of Data (SIGMOD)</em>, 2025</p>
+              <div class="chips">
+                <a class="chip" href="https://dl.acm.org/doi/10.1145/3698827" rel="noopener">ACM DL</a>
+                <button class="chip" type="button" aria-expanded="false" aria-controls="abs-spidjoin">Abstract</button>
+              </div>
+              <div class="abstract" id="abs-spidjoin" hidden>Recent advances in Dual In-line Memory Modules (DIMMs) allow DIMMs to support Processing-In-DIMM (PID) by placing In-DIMM Processors (IDPs) near their memory banks. Prior studies have shown that in-memory joins can benefit from PID by offloading their operations onto the IDPs and exploiting the high internal memory bandwidth of DIMMs. Aimed at evenly balancing the computational loads between the IDPs, the existing algorithms perform IDP-wise global partitioning on input tables and then make each IDP process a partition of the input tables. Unfortunately, we find that the existing PID join algorithms achieve low performance and scalability with skewed input tables. With skewed input tables, the IDP-wise global partitioning incurs imbalanced loads between the IDPs, making the IDPs remain idle until the heaviest-load IDP completes processing its partition. To fully exploit the IDPs for accelerating in-memory joins involving skewed input tables, therefore, we need a new PID join algorithm which achieves high skew resistance by mitigating the imbalanced inter-IDP loads. In this paper, we present SPID-Join, a skew-resistant PID join algorithm which exploits two parallelisms inherent in DIMM architectures, namely bank- and rank-level parallelisms. By replicating join keys across the banks within a rank and across ranks, SPID-Join significantly increases the internal memory bandwidth and computational throughput allocated to each join key, improving the load balance between the IDPs and accelerating join executions. SPID-Join exploits the bank- and the rank-level parallelisms to minimize join key replication overheads and support a wider range of join key replication ratios. Despite achieving high skew resistance, SPID-Join exhibits a trade-off between the join key replication ratio and the join execution latency, making the best-performing join key replication ratio depend on join and PID system configurations. We, therefore, augment SPID-Join with a cost model which identifies the best-performing join key replication ratio for given join and PID system configurations. By accurately modeling and scaling the IDPs' throughput and the inter-IDP communication bandwidth, the cost model accurately captures the impact of the join key replication ratio on SPID-Join. Our experimental results using eight UPMEM DIMMs, which collectively provide a total of 1,024 IDPs, show that SPID-Join achieves up to 10.38x faster join executions over PID-Join, the state-of-the-art PID join algorithm, with highly skewed input tables.</div>
+            </div>
+          </li>
+        </ol>
+
+        <h3 class="sub-head">Patents</h3>
+        <ol class="entries">
+          <li class="entry">
+            <div>
+              <span class="label">KR Patent Application</span>
+              <span class="entry-title">Method and Apparatus for Executing a High-Level Synthesis (HLS) Pipeline</span>
+              <p class="note">Hanjun Kim, Sungwoo Yun, Seonyoung Cheon, Dongkwan Kim, Heelim Choi, Kunmo Jeong, <strong>Chan Lee</strong>, Yongwoo Lee</p>
+              <p class="note"><em>KR Patent Application 10-2026-0035372</em>, Feb 2026</p>
+            </div>
+          </li>
+          <li class="entry">
+            <div>
+              <span class="label">KR Patent Application</span>
+              <span class="entry-title">Electronic Apparatus for Controlling Placement of Bootstrapping Operations in Fully Homomorphic Encryption Based on Range Analysis, and Method Thereof</span>
+              <p class="note">Hanjun Kim, Hoyun Youm, Seonyoung Cheon, Dongkwan Kim, Sungwoo Yun, <strong>Chan Lee</strong>, Seongho Kim, Yongwoo Lee</p>
+              <p class="note"><em>KR Patent Application 10-2026-0024507</em>, Feb 2026</p>
+            </div>
+          </li>
+          <li class="entry">
+            <div>
+              <span class="label">KR Patent Application</span>
+              <span class="entry-title">Method of Filtering Image</span>
+              <p class="note">Hanjun Kim, <strong>Chan Lee</strong>, Heelim Choi, Haeeun Jeong, Shinnung Jeong, Ju Min Lee, Jaeho Lee, Hoyun Youm</p>
+              <p class="note"><em>KR Patent Application 10-2025-0181300</em>, Nov 2025</p>
+            </div>
+          </li>
+          <li class="entry">
+            <div>
+              <span class="label">KR Patent Application</span>
+              <span class="entry-title">Method of Executing Kernel Using PIM Device and Method of Setting Kernel Execution Using PIM Device</span>
+              <p class="note">Hanjun Kim, Heelim Choi, <strong>Chan Lee</strong>, Ju Min Lee, Jaeho Lee, Yongwoo Lee, Sungwoo Yun, Dongkwan Kim</p>
+              <p class="note"><em>KR Patent Application 10-2025-0180869</em>, Nov 2025</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- honors & awards -->
+      <section id="honors">
+        <div class="sec-head">
+          <h2>Honors &amp; Awards</h2>
+        </div>
+        <ol class="entries">
+          <li class="entry">
+            <img class="org-logo" src="assets/logos/google.png" alt="Google logo" />
+            <div>
+              <span class="label">Competition · May 2026</span>
+              <a class="entry-title" href="https://github.com/chnlee/TeamKorea/tree/main" rel="noopener">Google Graph Scheduling Competition @ <span class="venue">MLSys 2026</span></a>
+              <p class="note"><span class="prize">1st Place</span> in Track B: Agent Reasoning (1st of 32 teams), as TeamKorea. An AI agent in which the system computes and verifies tile sizes and execution order, leaving the LLM to decide only what to fuse and keep in fast memory.</p>
+              <div class="chips"><a class="chip" href="https://github.com/chnlee/TeamKorea/tree/main" rel="noopener">GitHub</a></div>
+            </div>
+          </li>
+          <li class="entry">
+            <img class="org-logo" src="assets/logos/aws.svg" alt="Amazon Web Services logo" />
+            <div>
+              <span class="label">Competition · Apr 2025</span>
+              <a class="entry-title" href="https://github.com/asplos-contest/2025/blob/main/OPTNKI.md" rel="noopener">AWS Optimized NKI Contest @ <span class="venue">ASPLOS / EuroSys 2025</span></a>
+              <p class="note"><span class="prize">3rd Place</span> in the ASPLOS 2025 / EuroSys 2025 Contest on an Optimized Neuron Kernel Interface (NKI) Implementation of Llama 3.2 1B (Inference), sponsored by AWS.</p>
+              <div class="chips"><a class="chip" href="https://github.com/asplos-contest/2025/blob/main/OPTNKI.md" rel="noopener">GitHub</a></div>
+            </div>
+          </li>
+          <li class="entry">
+            <img class="org-logo" src="assets/logos/yonsei-emblem.png" alt="Yonsei University emblem" />
+            <div>
+              <span class="label">Award · Spring 2025</span>
+              <span class="entry-title">Excellence Award, Research Symposium</span>
+              <p class="note">Automotive System IC Fusion Human Resource Research Center.</p>
+            </div>
+          </li>
+          <li class="entry">
+            <img class="org-logo" src="assets/logos/yonsei-emblem.png" alt="Yonsei University emblem" />
+            <div>
+              <span class="label">Award · Spring 2023</span>
+              <span class="entry-title">Academic Excellence Award (Honors)</span>
+              <p class="note">Yonsei University.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- education -->
+      <section id="education">
+        <div class="sec-head">
+          <h2>Education</h2>
+        </div>
+        <ul class="entries">
+          <li class="entry">
+            <div>
+              <a class="entry-title" href="https://www.yonsei.ac.kr/en_sc/" rel="noopener">Yonsei University</a>
+              <div class="when">Mar 2024–Present</div>
+              <p class="note">M.S./Ph.D. Student, Compiler Research Laboratory (CoreLab)</p>
+              <p class="note">Advisor: Prof. <a href="https://corelab.or.kr/~hanjun/" rel="noopener">Hanjun Kim</a></p>
+            </div>
+          </li>
+          <li class="entry">
+            <div>
+              <a class="entry-title" href="https://www.yonsei.ac.kr/en_sc/" rel="noopener">Yonsei University</a>
+              <div class="when">2018–2024</div>
+              <p class="note">B.S. in Electrical and Electronic Engineering</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- teaching & service -->
+      <section id="service">
+        <div class="sec-head">
+          <h2>Teaching &amp; Service</h2>
+        </div>
+        <ul class="entries">
+          <li class="entry">
+            <div>
+              <span class="label">Teaching · Spring 2024</span>
+              <span class="entry-title">Teaching Assistant, EEE2113: Electrical and Electronic Engineering 101</span>
+              <p class="note">Yonsei University.</p>
+            </div>
+          </li>
+          <li class="entry">
+            <div>
+              <span class="label">Service · Oct 2025</span>
+              <span class="entry-title">Student Volunteer, MICRO 2025</span>
+              <p class="note">The 58th IEEE/ACM International Symposium on Microarchitecture. Set up remote presentations.</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="wrap">© 2026 Chan Lee</footer>
+
+    <script>
+      {
+        const html = document.documentElement;
+        const bar = document.getElementById("topbar");
+        const menuBtn = document.getElementById("menu-btn");
+        const modeBtns = [...document.querySelectorAll("[data-mode]")];
+
+        // color theme: light unless the visitor picked dark before
+        const setMode = (mode) => {
+          html.dataset.theme = mode;
+          for (const b of modeBtns) b.setAttribute("aria-pressed", b.dataset.mode === mode ? "true" : "false");
+        };
+        setMode(html.dataset.theme === "dark" ? "dark" : "light");
+        for (const b of modeBtns) {
+          b.onclick = () => {
+            setMode(b.dataset.mode);
+            try { localStorage.setItem("theme", b.dataset.mode); } catch (e) {}
+          };
+        }
+
+        // small screens: section menu behind a button
+        const setMenu = (open) => {
+          bar.classList.toggle("menu-open", open);
+          menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        };
+        menuBtn.onclick = () => setMenu(!bar.classList.contains("menu-open"));
+        document.getElementById("site-menu").onclick = (e) => { if (e.target.closest("a")) setMenu(false); };
+
+        // abstracts open and close in place
+        for (const btn of document.querySelectorAll(".chip[aria-controls]")) {
+          btn.onclick = () => {
+            const box = document.getElementById(btn.getAttribute("aria-controls"));
+            box.hidden = !box.hidden;
+            btn.setAttribute("aria-expanded", box.hidden ? "false" : "true");
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

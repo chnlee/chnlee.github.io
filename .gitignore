@@ -1,0 +1,9 @@
+.DS_Store
+._*
+backup/
+
+# Only the logos the page uses are published.
+assets/logos/*
+!assets/logos/google.png
+!assets/logos/aws.svg
+!assets/logos/yonsei-emblem.png
